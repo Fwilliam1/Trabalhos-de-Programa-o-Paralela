@@ -1,0 +1,1 @@
+PASS: known RGB pixels, blur boundary, alpha, invalid input, four filters, four sizes, 1/2/3/8 threads; three-filter pipeline.

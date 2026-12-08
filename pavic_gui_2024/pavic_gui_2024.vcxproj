@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion><ProjectGuid>{CAB1A69F-E864-4EF3-A473-A942D644C63C}</ProjectGuid>
+    <Keyword>ManagedCProj</Keyword><RootNamespace>pavicgui2024</RootNamespace><ProjectName>pavic_gui_2024</ProjectName>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion><TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType><PlatformToolset Condition="'$(PlatformToolset)'==''">v143</PlatformToolset><CLRSupport>true</CLRSupport><CharacterSet>Unicode</CharacterSet><WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration"><UseDebugLibraries>true</UseDebugLibraries></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration"><UseDebugLibraries>false</UseDebugLibraries></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="PropertySheets"><Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" /></ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)bin\$(Platform)\$(Configuration)\</OutDir><IntDir>$(ProjectDir)obj\$(Platform)\$(Configuration)\</IntDir>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <BuildCuda Condition="'$(BuildCuda)'==''">true</BuildCuda>
+    <CudaRoot Condition="'$(CudaRoot)'==''">$(CUDA_PATH)</CudaRoot>
+    <CudaArch Condition="'$(CudaArch)'==''">75</CudaArch>
+    <CudaRuntimeFlag Condition="'$(Configuration)'=='Debug'">/MDd</CudaRuntimeFlag>
+    <CudaRuntimeFlag Condition="'$(Configuration)'!='Debug'">/MD</CudaRuntimeFlag>
+    <CudaOpt Condition="'$(Configuration)'=='Debug'">-g -G</CudaOpt>
+    <CudaOpt Condition="'$(Configuration)'!='Debug'">-O3</CudaOpt>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel><PrecompiledHeader>NotUsing</PrecompiledHeader><LanguageStandard>stdcpp17</LanguageStandard>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat><BasicRuntimeChecks>Default</BasicRuntimeChecks><ExceptionHandling>Async</ExceptionHandling><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'"><ClCompile><Optimization>Disabled</Optimization><RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary></ClCompile></ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'"><ClCompile><Optimization>MaxSpeed</Optimization><RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary></ClCompile></ItemDefinitionGroup>
+  <ItemGroup><Reference Include="System"/><Reference Include="System.Drawing"/><Reference Include="System.Windows.Forms"/><Reference Include="System.Core"/></ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Pavic_gui_2024_Form.cpp"/>
+    <ClCompile Include="ImageProcessorWrapper.cpp"/>
+    <ClCompile Include="cpuProcessor.cpp"><CompileAsManaged>false</CompileAsManaged><ExceptionHandling>Sync</ExceptionHandling></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Pavic_gui_2024_Form.h"><FileType>CppForm</FileType></ClInclude>
+    <ClInclude Include="ImageProcessorWrapper.h"/><ClInclude Include="cpuProcessor.h"/><ClInclude Include="CudaProcessor.h"/>
+    <None Include="CudaProcessor.cu"/>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets"/>
+  <!-- A DLL CUDA e independente do executavel gerenciado. -->
+  <Target Name="BuildCudaNative" AfterTargets="Build" Condition="'$(BuildCuda)'=='true'">
+    <Error Condition="!Exists('$(CudaRoot)\bin\nvcc.exe')" Text="CUDA Toolkit nao encontrado. Confira CUDA_PATH ou use /p:BuildCuda=false para testar a CPU."/>
+    <MakeDir Directories="$(OutDir);$(IntDir)"/>
+    <Exec WorkingDirectory="$(IntDir)" Command="&quot;$(CudaRoot)\bin\nvcc.exe&quot; -std=c++17 $(CudaOpt) -ccbin &quot;$(VCToolsInstallDir)bin\Hostx64\x64&quot; -Xcompiler &quot;$(CudaRuntimeFlag),/EHsc&quot; --shared --cudart static -gencode=arch=compute_$(CudaArch),code=sm_$(CudaArch) -gencode=arch=compute_$(CudaArch),code=compute_$(CudaArch) &quot;$(ProjectDir)CudaProcessor.cu&quot; -o &quot;$(OutDir)PavicCuda.dll&quot;"/>
+  </Target>
+  <Target Name="CleanCudaNative" AfterTargets="Clean">
+    <Delete Files="$(OutDir)PavicCuda.dll;$(OutDir)PavicCuda.lib;$(OutDir)PavicCuda.exp"/>
+  </Target>
+</Project>
