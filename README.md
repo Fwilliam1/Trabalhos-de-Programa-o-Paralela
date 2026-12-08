@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PAVIC / IMPACT LAB — Projeto final didático
 
 Versão de dezembro de 2026. Base conceitual e nomes do projeto do professor Antonio Souto Rodriguez: https://github.com/AntonioRodriguezUFAM/ImpactLab_gui_2025_project (branch master). A interface foi reconstruída com controles individuais, mantendo nomes e ações principais do original e acrescentando um quarto painel para CPU multi-thread. Não é uma cópia linha a linha do formulário do professor.
@@ -88,3 +89,7 @@ nvcc -std=c++17 -O3 -arch=sm_75 tests/test_cuda.cpp pavic_gui_2024/cpuProcessor.
 ## 7. Estado de validação
 
 CPU nativa compilada e testada em Linux com G++; XML do projeto analisado. Não foi possível executar MSBuild, Windows Forms ou nvcc neste ambiente Linux sem GPU/Toolkit. Os testes CUDA estão incluídos, mas não executados. A separação da DLL e a remoção do ponto de entrada manual são mudanças de projeto destinadas a isolar a falha anterior, não uma garantia de que a inicialização Windows foi corrigida. O vídeo/FPS opcional não foi implementado. Não há números de benchmark reais no relatório.
+=======
+# Trabalhos-de-Programa-o-Paralela
+trabalhos de programação paralela
+>>>>>>> 964f85472aca074a34409c8f809329a23d003a4d
