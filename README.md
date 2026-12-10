@@ -46,16 +46,8 @@ O MSBuild cria `PavicCuda.dll` junto ao EXE. Por padrão, o código usa arquitet
 
 Abra uma imagem, selecione Sepia, Negativo, Cinza ou Blur 3x3, escolha o número de threads e repetições. Compare os três modos ou clique nos botões individuais. Use `samples/benchmark_1080p.png` para medições mais representativas. O botão Pipeline 3 filtros aplica cinza, negativo e blur em sequência em cada backend.
 
-## 4. Como estudar o código
 
-1. `cpuProcessor.cpp`: funções `applySepiaRows`, `applyNegativeRows`, `applyGrayscaleRows`, `applyBlurRows` — dois laços `for`, acesso BGRA, aritmética e preservação do canal alfa.
-2. `cpuApply`: CPU sequencial quando threads=1; CPU multi-thread divide as linhas, distribui o resto e aguarda `join()`.
-3. `CudaProcessor.cu`: quatro kernels independentes com grade 2D, um pixel por thread, verificação de bordas, `cudaMalloc`, `cudaMemcpy`, lançamento, sincronização, cópia e `cudaFree` explícitos. `cudaApply` seleciona o kernel; a limpeza comum protege contra vazamentos em caso de erro.
-4. `ImageProcessorWrapper.cpp`: converte Bitmap para BGRA, considera o stride, fixa arrays .NET durante chamadas nativas, reconstrói Bitmap. P/Invoke chama a DLL somente ao usar CUDA.
-5. `Pavic_gui_2024_Form.h`: controles declarados e configurados individualmente, handlers específicos, benchmarking, quatro painéis, botões de sépia regional e exportação de CSV.
-6. `Pavic_gui_2024_Form.cpp`: entrada e inicialização do Windows Forms com log.
-
-## 5. Medição
+## 4. Medição
 
 - CPU: `steady_clock` mede filtro e, na variante paralela, criação e junção das threads.
 - GPU total: `steady_clock` mede alocação de buffers, H2D, lançamento/sincronização, leitura dos tempos de evento, D2H e liberação. A criação/destruição dos eventos fica fora desse tempo.
@@ -63,7 +55,7 @@ Abra uma imagem, selecione Sepia, Negativo, Cinza ou Blur 3x3, escolha o número
 - Uma execução de aquecimento por modo; média de N repetições. Conversão do Bitmap, alocação dos arrays gerenciados e exibição não entram nos tempos. O pipeline soma as três medições individuais, não é uma medição de parede completa e faz transferências GPU para cada estágio. Speedup = média CPU single / média do modo comparado.
 - O CSV usa ponto decimal e separador ponto-e-vírgula; não inventa resultados. Comparação byte a byte na interface verifica equivalência.
 
-## 6. Testes independentes
+## 5. Testes independentes
 
 MinGW (sem interface):
 
@@ -86,7 +78,6 @@ nvcc -std=c++17 -O3 -arch=sm_75 tests/test_cuda.cpp pavic_gui_2024/cpuProcessor.
 .\teste_cuda.exe
 ```
 
-## 7. Estado de validação
 
 CPU nativa compilada e testada em Linux com G++; XML do projeto analisado. Não foi possível executar MSBuild, Windows Forms ou nvcc neste ambiente Linux sem GPU/Toolkit. Os testes CUDA estão incluídos, mas não executados. A separação da DLL e a remoção do ponto de entrada manual são mudanças de projeto destinadas a isolar a falha anterior, não uma garantia de que a inicialização Windows foi corrigida. O vídeo/FPS opcional não foi implementado. Não há números de benchmark reais no relatório.
 =======
